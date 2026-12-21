@@ -22,7 +22,8 @@ import org.springframework.stereotype.Component;
 public class ResultAspect {
 
 
-    @Pointcut("execution(public * io.github.talelin.latticy.controller..*.*(..))")
+//    @Pointcut("execution(public * io.github.talelin.latticy.controller..*.*(..))")
+@Pointcut("execution(public * io.github.talelin.latticy..controller..*.*(..))")
     public void handlePlaceholder() {
     }
 

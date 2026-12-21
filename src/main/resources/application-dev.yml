@@ -12,7 +12,12 @@ spring:
     password: 123456
     url: jdbc:mysql://localhost:3306/lin-cms?useSSL=false&serverTimezone=UTC&characterEncoding=UTF8
     username: root
-
+  # 热重启-增加编译完成与应用重启之间的等待时间
+  devtools:
+    restart:
+      enabled: true
+      poll-interval: 2000ms
+      quiet-period: 1800ms
 
 # 开启权限拦截
 auth:
