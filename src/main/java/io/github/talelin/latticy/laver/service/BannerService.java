@@ -13,6 +13,7 @@ import io.github.talelin.latticy.laver.model.BannerItemDO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -45,6 +46,45 @@ public class BannerService extends ServiceImpl<BannerMapper, BannerDO> {
         }
         this.removeById(id);
 //        this.getBaseMapper().deleteById(id);
+    }
+
+
+    @Transactional // 事务，防止主表删了从表数据未删除
+    public void deleteWithItems(Long id){
+        // 删除banner
+        BannerDO bannerDO = this.getById(id);
+        if (bannerDO == null){
+            throw new NotFoundException(20000);
+        }
+        this.removeById(id);
+
+        // 删除bannerItems - 有2种方式
+        // 1. 循环删除-SQL次数101次
+        // 2. deletebatch-2次，先查询并提取主键
+        // 2. 条件删除-1次，直接根据条件删除
+        LambdaQueryWrapper<BannerItemDO> lambdaQuery = new LambdaQueryWrapper<>();
+        lambdaQuery.eq(BannerItemDO::getBannerId, id);
+        List<BannerItemDO> bannerItems = this.bannerItemMapper.selectList(lambdaQuery);
+        bannerItems.forEach(bannerItemDO -> {
+            bannerItemMapper.deleteById(bannerItemDO.getId());
+        });
+
+        /*// 提取所有bannerItem的主键id
+        List<Long> ids = bannerItems.stream()
+                .map(BannerItemDO::getId)
+                .collect(Collectors.toList());
+
+        // 批量删除
+        if (!ids.isEmpty()) {
+            this.bannerItemMapper.deleteBatchIds(ids);
+        }*/
+
+        // 2.条件删除 - 删除该banner下的所有bannerItem
+        /*LambdaQueryWrapper<BannerItemDO> lambdaQuery =
+                new LambdaQueryWrapper<>();
+        lambdaQuery.eq(BannerItemDO::getBannerId, id);
+
+        bannerItemMapper.delete(lambdaQuery);*/
     }
 
 

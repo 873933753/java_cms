@@ -5,7 +5,6 @@ import io.github.talelin.latticy.common.mybatis.Page;
 import io.github.talelin.latticy.laver.bo.BannerWithItemsBO;
 import io.github.talelin.latticy.laver.dto.BannerDTO;
 import io.github.talelin.latticy.laver.model.BannerDO;
-import io.github.talelin.latticy.laver.model.BannerItemDO;
 import io.github.talelin.latticy.laver.service.BannerService;
 import io.github.talelin.latticy.vo.DeletedVO;
 import io.github.talelin.latticy.vo.PageResponseVO;
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.Positive;
-import java.util.List;
 
 @RestController
 @RequestMapping("/v1/banner")
@@ -67,12 +65,20 @@ public class BannerController {
         return new UpdatedVO();
     }
 
-    /* 删除数据 */
+    /* 删除数据 - 只删除banner不删除其在的bannerItems*/
     // DeletedVO
     // 软删除 - 在BannerDO上打上了注解 @TableLogic
     @DeleteMapping("/{id}")
     public DeletedVO deleteBannerById(@PathVariable @Positive Long id){
         bannerService.delete(id);
+        // 这里是使用UpdateVO，如果是Delete则是DeleteVO
+        return new DeletedVO();
+    }
+
+    /* 删除数据 - 删除banner的同时删除其下的items */
+    @DeleteMapping("/{id}/withItems")
+    public DeletedVO deleteBannerByIdWithItems(@PathVariable @Positive Long id){
+        bannerService.deleteWithItems(id);
         // 这里是使用UpdateVO，如果是Delete则是DeleteVO
         return new DeletedVO();
     }
@@ -85,4 +91,5 @@ public class BannerController {
         BannerWithItemsBO bo = bannerService.detail(id);
         return bo;
     }
+
 }
