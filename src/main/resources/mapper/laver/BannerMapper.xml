@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.talelin.latticy.laver.mapper.BannerMapper">
+    <!--  MyBaits使用例  -->
+    <!-- 数据库和模型字段的映射,type-映射的模型 -->
+    <resultMap id="BaseResultMap" type="io.github.talelin.latticy.laver.model.BannerDO">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="title" jdbcType="VARCHAR" property="title"/>
+        <result column="description" jdbcType="VARCHAR" property="description"/>
+        <result column="img" jdbcType="VARCHAR" property="img"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+        <result column="delete_time" jdbcType="TIMESTAMP" property="deleteTime"/>
+    </resultMap>
+
+    <!-- sql语句，结果和模型的映射 -->
+    <select id="getAllBanners" resultMap="BaseResultMap">
+        SELECT *
+        FROM banner
+    </select>
+
+    <!--插入语句-->
+    <!--parameterType-指定传入数据的类型-->
+    <insert id="insertBanner" parameterType="io.github.talelin.latticy.laver.model.BannerDO"
+        useGeneratedKeys="true" keyProperty="id"
+    >
+        INSERT INTO banner(name,title)
+        /* 插入的是BannerDO中的对应数据 */
+        values (
+               #{name},
+               #{title}
+           )
+    </insert>
+</mapper>
