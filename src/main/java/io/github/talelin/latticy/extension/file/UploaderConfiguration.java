@@ -18,8 +18,14 @@ public class UploaderConfiguration {
      */
     @Bean
     @Order
-    @ConditionalOnMissingBean
+    @ConditionalOnMissingBean // 如果没有默认的启动方式，默认使用LocalUploader
     public Uploader uploader(){
         return new LocalUploader();
     }
+
+    // 使用QiniuUploader
+    /*@Bean
+    public Uploader qiniuUploader(){
+        return new QiniuUploader();
+    }*/
 }

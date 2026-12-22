@@ -19,6 +19,10 @@ lin:
     single-limit: 2MB
     # 本地文件保存位置
     store-dir: assets/
+    # 七牛配置
+    qiniuyun:
+      access-key:
+
 spring:
   servlet:
     multipart:

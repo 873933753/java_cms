@@ -58,6 +58,7 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, FileDO> implements 
         return res;
     }
 
+    /* 检测文件md5值，避免重复上传 */
     @Override
     public boolean checkFileExistByMd5(String md5) {
         return this.getBaseMapper().selectCountByMd5(md5) > 0;
