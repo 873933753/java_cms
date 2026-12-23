@@ -1,5 +1,6 @@
 package io.github.talelin.latticy.laver.mapper;
 
+import io.github.talelin.latticy.laver.dto.SpuDTO;
 import io.github.talelin.latticy.laver.model.SpuDO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import io.github.talelin.latticy.laver.model.SpuDetailDO;
@@ -25,4 +26,5 @@ public interface SpuMapper extends BaseMapper<SpuDO> {
     List<String> getSpuImgList(Long id);
 
     List<String> getSpuDetailImgList(Long id);
+
 }

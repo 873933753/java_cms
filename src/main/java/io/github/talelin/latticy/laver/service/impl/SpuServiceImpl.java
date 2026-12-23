@@ -1,16 +1,24 @@
 package io.github.talelin.latticy.laver.service.impl;
 
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import io.github.talelin.autoconfigure.exception.NotFoundException;
+import io.github.talelin.latticy.laver.dto.SpuDTO;
+import io.github.talelin.latticy.laver.model.CategoryDO;
 import io.github.talelin.latticy.laver.model.SpuDO;
 import io.github.talelin.latticy.laver.mapper.SpuMapper;
 import io.github.talelin.latticy.laver.model.SpuDetailDO;
+import io.github.talelin.latticy.laver.model.SpuImgDO;
+import io.github.talelin.latticy.laver.service.CategoryService;
+import io.github.talelin.latticy.laver.service.SpuImgService;
 import io.github.talelin.latticy.laver.service.SpuService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -78,5 +86,47 @@ public class SpuServiceImpl extends ServiceImpl<SpuMapper, SpuDO> implements Spu
         return result;
     }
 
-    // 更新
+
+    @Autowired
+    private CategoryService categoryService;
+
+    /* 创建 */
+    @Override
+    @Transactional
+    public void create(SpuDTO spuDTO) {
+        /* 存spu表的基础数据 */
+        // DTO是前端传过来的，DO是插入数据库的模型
+        SpuDO spuDO = new SpuDO();
+        BeanUtils.copyProperties(spuDTO,spuDO);
+
+        // 校验能否查到分类，且获取分类的parentId存入 DO的rootCategoryId
+        CategoryDO categoryDO = this.categoryService.getCategoryById(spuDO.getCategoryId());
+        spuDO.setRootCategoryId(categoryDO.getParentId());
+        this.save(spuDO);
+
+        /*spu_img表*/
+        // 存spuImgList到spu_img表
+        List<String> spuImgList = spuDTO.getSpuImgList();
+        // CollectionUtils.isEmpty可以同时判断list == null || list.isEmpty()
+        if (!CollectionUtils.isEmpty(spuImgList)) {
+            this.insertSpuImgList(spuImgList, spuDO.getId().intValue());
+        }
+    }
+
+
+    @Autowired
+    private SpuImgService spuImgService;
+
+    // 批量插入spuImg
+    private void insertSpuImgList(List<String> spuImgList,Integer spuId){
+        List<SpuImgDO> spuImgDOList = spuImgList.stream().map(img -> {
+            SpuImgDO spuImgDO = new SpuImgDO();
+            spuImgDO.setImg(img);
+            spuImgDO.setSpuId(spuId);
+            return  spuImgDO;
+        }).collect(Collectors.toList());
+        this.spuImgService.saveBatch(spuImgDOList);
+    }
+
+
 }

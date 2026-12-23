@@ -22,5 +22,4 @@ public interface BannerMapper extends BaseMapper<BannerDO> {
     // @Update()
     @Select("SELECT * from banner")
     List<BannerDO> getAllBanners1();
-
 }

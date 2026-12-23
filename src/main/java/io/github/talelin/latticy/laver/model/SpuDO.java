@@ -21,7 +21,7 @@ public class SpuDO extends BaseModel {
 
     private String subtitle;
 
-    private Integer categoryId;
+    private Long categoryId;
 
     private Integer rootCategoryId;
 

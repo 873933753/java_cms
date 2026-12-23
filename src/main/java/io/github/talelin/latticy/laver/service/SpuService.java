@@ -1,6 +1,7 @@
 package io.github.talelin.latticy.laver.service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import io.github.talelin.latticy.laver.dto.SpuDTO;
 import io.github.talelin.latticy.laver.mapper.SpuMapper;
 import io.github.talelin.latticy.laver.model.SpuDO;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -32,5 +33,8 @@ public interface SpuService extends IService<SpuDO> {
 
     // 更新数据
 //    boolean update();
+
+    // 创建 spu
+    void create(SpuDTO spuDTO);
 
 }

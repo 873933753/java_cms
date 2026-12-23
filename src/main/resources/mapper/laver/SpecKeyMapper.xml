@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.talelin.latticy.laver.mapper.SpecKeyMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="io.github.talelin.latticy.laver.model.SpecKeyDO">
+        <result column="id" property="id" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="delete_time" property="deleteTime" />
+        <result column="name" property="name" />
+        <result column="unit" property="unit" />
+        <result column="standard" property="standard" />
+        <result column="description" property="description" />
+    </resultMap>
+
+    <!--多对多的查询-有中间表-->
+    <!--join，这里已知spuId所以不用查spu表-->
+    <select id="getBySpuId" resultMap="BaseResultMap">
+        SELECT sk.*
+        FROM spu_key spk
+            INNER JOIN spec_key sk ON spk.spec_key_id = sk.id
+        WHERE spk.spu_id = #{spuId}
+            AND sk.delete_time IS NULL
+    </select>
+
+
+
+</mapper>
